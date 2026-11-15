@@ -59,8 +59,10 @@ exports.handler = async (event) => {
     // of the "Closed" view. Status is applied cycle-aware below instead.
     if (region)           jobQuery = jobQuery.ilike("region", `%${region}%`);
     if (city)             jobQuery = jobQuery.ilike("city_of_site_location", `%${city}%`);
-    if (hiring_manager)   jobQuery = jobQuery.ilike("hiring_manager", `%${hiring_manager}%`);
-    if (officer_type)     jobQuery = jobQuery.ilike("officer_type", `%${officer_type}%`);
+    // Exact match (dropdown values): substring matching over-selects — e.g.
+    // ilike("%armed%") also catches "unarmed". Keep these as equality.
+    if (hiring_manager)   jobQuery = jobQuery.eq("hiring_manager", hiring_manager);
+    if (officer_type)     jobQuery = jobQuery.eq("officer_type", officer_type);
     if (tracktik_site_id) jobQuery = jobQuery.ilike("tracktik_site_id", `%${tracktik_site_id}%`);
 
     // ── Query 2: ALL cycles for matched jobs (filtered in JS so we
